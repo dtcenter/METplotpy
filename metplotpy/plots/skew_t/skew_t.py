@@ -709,8 +709,13 @@ def main(config_filename=None):
     logger.info("Skew-T log-P plotting")
     files_of_interest = []
 
-    for root, _, files in os.walk(input_dir):
-        for item in files:
+    # Walk directories and files in sorted order so the input files are
+    # processed in the same order on every platform/filesystem. Each input
+    # overwrites the sounding_data.dat scratch file, so the order decides
+    # which input's data is left in the output directory.
+    for root, dirs, files in os.walk(input_dir):
+        dirs.sort()
+        for item in sorted(files):
             if item.endswith(file_ext):
                 files_of_interest.append(os.path.join(root, item))
     # Create skew T diagrams for each input file.
