@@ -33,3 +33,54 @@ def test_skew_t(module_setup_env):
     assert len(expected_files) == len(files_of_interest)
     for expected_file in expected_files:
         assert expected_file in files_of_interest
+
+
+@pytest.mark.parametrize("reverse_walk", [False, True])
+def test_skew_t_input_file_order(tmp_path, monkeypatch, reverse_walk):
+    """Input files are processed in sorted order, whatever order os.walk lists
+    them in (dtcenter/METplotpy#603). Each input overwrites the
+    sounding_data.dat scratch file, so the order decides what is left in it.
+    """
+    # input tree with names created out of order, a subdirectory and a
+    # file without the input extension, which must be ignored
+    input_dir = tmp_path / "input"
+    for name in ["b_2023010106_diag.dat", "a_2023010100_diag.dat", "notes.txt",
+                 "z_dir/z2_diag.dat", "z_dir/z1_diag.dat",
+                 "m_dir/m2_diag.dat", "m_dir/m1_diag.dat"]:
+        path = input_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+
+    config_file = tmp_path / "skew_t.yaml"
+    config_file.write_text(
+        f"input_directory: '{input_dir}'\n"
+        "input_file_extension: '.dat'\n"
+        f"log_directory: '{tmp_path / 'logs'}'\n"
+        "log_filename: 'skew_t.log'\n"
+        "log_level: 'INFO'\n"
+    )
+
+    if reverse_walk:
+        # simulate a filesystem that lists directories and files in reverse order
+        real_walk = os.walk
+
+        def reversed_walk(top, *args, **kwargs):
+            for root, dirs, files in real_walk(top, *args, **kwargs):
+                dirs.sort(reverse=True)
+                files.sort(reverse=True)
+                yield root, dirs, files
+
+        monkeypatch.setattr(skew_t.os, "walk", reversed_walk)
+
+    # record the order of the inputs instead of creating the plots
+    processed = []
+    monkeypatch.setattr(skew_t, "create_skew_t",
+                        lambda input_file, config, logger: processed.append(input_file))
+
+    skew_t.main(str(config_file))
+
+    expected = [str(input_dir / name) for name in [
+        "a_2023010100_diag.dat", "b_2023010106_diag.dat",
+        "m_dir/m1_diag.dat", "m_dir/m2_diag.dat",
+        "z_dir/z1_diag.dat", "z_dir/z2_diag.dat"]]
+    assert processed == expected
