@@ -85,26 +85,9 @@ Save and close the *test_plot_cross_section.sh* script.
 
 To generate the plot, perform the following:
 
-* Make sure you have the following Python packages installed:
-   * **Python 3.7** or above
-
-   * METcalcpy (use the same version number as this METplotpy)
-
-   * matplotlib 3.4.3
-
-   * metpy 1.1.0
-
-   * netcdf4 1.5.7 or above
-
-   * numpy
-
-   * pandas
-
-   * pint 0.17
-
-   * xarray
-
-   * yaml
+* Make sure the Python packages listed in the :numref:`python_req` section
+  are installed, along with METcalcpy (see :numref:`METcalcpy_conda`). Use
+  the METcalcpy version that matches this version of METplotpy.
 
 
 

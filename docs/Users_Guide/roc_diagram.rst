@@ -243,7 +243,7 @@ Perform the following:
 
 * To use the conda environment, verify the conda environment
   is running and has the required
-  Python packages outlined in the `Python Requirements section <https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html#python-requirements>`_.
+  Python packages outlined in the :numref:`python_req` section.
 
 
 * Set the METPLOTPY_BASE environment variable to point to

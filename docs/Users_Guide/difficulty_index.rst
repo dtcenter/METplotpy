@@ -48,12 +48,14 @@ directory you created to store input data.
 Required Packages
 -----------------
 
-The following Python packages are necessary:
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
 
-- Python 3.8
-- numpy
-- matplotlib 2.2.2 (minimum)
-- scipy
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
 
 
 Configuration Files
@@ -100,7 +102,8 @@ Run from the Command Line
 To generate the sample difficulty index plots, perform the following:
 
 *  If using the conda environment, verify the conda environment
-   is running and has the required Python packages outlined in the **Required Packages** section above.
+   is running and has the required Python packages listed in the :numref:`python_req` section and in the
+   **Required Packages** section above.
 
 
 Where $METPLOTPY_BASE is the directory where you saved the METplotpy source code and $WORKING_DIR is the directory

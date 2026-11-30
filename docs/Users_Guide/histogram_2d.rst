@@ -205,8 +205,7 @@ Perform the following:
 
 * If using a conda environment, verify that the conda environment is
   running and has the required Python packages outlined in the
-  `Python Requirements section
-  <https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html#python-requirements>`_:
+  :numref:`python_req` section:
 
 * Clone the METplotpy repository from GitHub.  First, make the directory:
 
