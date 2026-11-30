@@ -12,6 +12,18 @@ https://metplus.readthedocs.io/projects/metcalcpy/en/latest/Users_Guide/vertical
 
 **NOTE**: Data must have the following **required fields**: **temperature**, **relative humidity**, and **surface pressure**.  These are required by the METcalcpy vertical_interpolation module to compute pressure indices.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 
@@ -85,9 +97,9 @@ Save and close the *test_plot_cross_section.sh* script.
 
 To generate the plot, perform the following:
 
-* Make sure the Python packages listed in the :numref:`python_req` section
-  are installed, along with METcalcpy (see :numref:`METcalcpy_conda`). Use
-  the METcalcpy version that matches this version of METplotpy.
+* Make sure the Python packages listed in the **Required Packages** section
+  above are installed. Use the METcalcpy version that matches this version
+  of METplotpy.
 
 
 
