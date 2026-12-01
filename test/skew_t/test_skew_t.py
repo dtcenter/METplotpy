@@ -34,12 +34,16 @@ def test_skew_t(module_setup_env):
     for expected_file in expected_files:
         assert expected_file in files_of_interest
 
+    # the sounding data is parsed in memory, so no scratch file is left in the
+    # output directory (dtcenter/METplotpy#603)
+    assert not os.path.exists(os.path.join(os.environ['TEST_OUTPUT'], 'sounding_data.dat'))
+
 
 @pytest.mark.parametrize("reverse_walk", [False, True])
 def test_skew_t_input_file_order(tmp_path, monkeypatch, reverse_walk):
     """Input files are processed in sorted order, whatever order os.walk lists
-    them in (dtcenter/METplotpy#603). Each input overwrites the
-    sounding_data.dat scratch file, so the order decides what is left in it.
+    them in (dtcenter/METplotpy#603), so the run is the same on every
+    platform/filesystem.
     """
     # input tree with names created out of order, a subdirectory and a
     # file without the input extension, which must be ignored

@@ -6,6 +6,7 @@
 # ** P.O.Box 3000, Boulder, Colorado, 80307-3000, USA
 # ============================*
 
+import io
 import sys
 import os
 import re
@@ -27,7 +28,7 @@ from metplotpy.plots import util
 
 """
 
-def extract_sounding_data(input_file, output_directory):
+def extract_sounding_data(input_file):
     with open(input_file) as infile:
         data = infile.readlines()
 
@@ -52,16 +53,10 @@ def extract_sounding_data(input_file, output_directory):
     pressure_levels = only_pressure_levels[3:]
     sounding_data: list = data[start_line + 2: end_line - 1]
 
-    # Save the sounding data into a text file, which will then be converted into a
-    # pandas dataframe.
-    sounding_data_file = os.path.join(output_directory, 'sounding_data.dat')
-    os.makedirs(output_directory, exist_ok=True)
-    with open(sounding_data_file, "w") as txt_file:
-        for line in sounding_data:
-            txt_file.write("".join(line) + "\n")
-
-    # Read in the current sounding data file, replacing any 9999 values with NaN.
-    df_raw: pandas.DataFrame = pd.read_csv(sounding_data_file, sep=r'\s+', skiprows=1, engine='python')
+    # Read the sounding data into a pandas dataframe from memory, so no scratch
+    # file is left in the output directory. Replace any 9999 values with NaN.
+    sounding_text = io.StringIO("".join(sounding_data))
+    df_raw: pandas.DataFrame = pd.read_csv(sounding_text, sep=r'\s+', skiprows=1, engine='python')
     df_raw.replace(9999, 'NA', inplace=True)
 
     # Rename some columns so they are more descriptive
@@ -512,7 +507,7 @@ def create_skew_t(input_file: str, config: dict, logger: logging) -> None:
                        f"GENERATED.")
         return
 
-    sounding_df, plevs = extract_sounding_data(input_file, config['output_directory'])
+    sounding_df, plevs = extract_sounding_data(input_file)
 
     # Check if sounding data consists entirely of na-values.
     all_na = check_for_all_na(sounding_df, logger)
@@ -710,9 +705,9 @@ def main(config_filename=None):
     files_of_interest = []
 
     # Walk directories and files in sorted order so the input files are
-    # processed in the same order on every platform/filesystem. Each input
-    # overwrites the sounding_data.dat scratch file, so the order decides
-    # which input's data is left in the output directory.
+    # processed (and logged) in the same order on every platform/filesystem.
+    # Inputs with the same file name in different subdirectories write the
+    # same plot file names, so the order also decides which of those is kept.
     for root, dirs, files in os.walk(input_dir):
         dirs.sort()
         for item in sorted(files):
