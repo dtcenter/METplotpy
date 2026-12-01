@@ -86,3 +86,68 @@ def test_skew_t_input_file_order(tmp_path, monkeypatch):
         "m_dir/m1_diag.dat", "m_dir/m2_diag.dat",
         "z_dir/z1_diag.dat", "z_dir/z2_diag.dat"]]
     assert processed == expected
+
+
+VALID_INPUT = os.path.join(os.path.dirname(__file__), "data", "2023", "sh052023",
+                           "ssh052023_avno_doper_2023010100_diag.dat")
+
+
+def _without_markers(change):
+    """Return the lines of a valid input file with its SOUNDING DATA and/or
+    CUSTOM DATA header lines removed or swapped."""
+    with open(VALID_INPUT) as infile:
+        lines = infile.readlines()
+    sounding = next(i for i, line in enumerate(lines) if 'SOUNDING' in line.split())
+    custom = next(i for i, line in enumerate(lines) if 'CUSTOM' in line.split())
+    if change == "no_sounding":
+        del lines[sounding]
+    elif change == "no_custom":
+        del lines[custom]
+    elif change == "custom_first":
+        lines[sounding], lines[custom] = lines[custom], lines[sounding]
+    return lines
+
+
+@pytest.mark.parametrize("change", ["no_sounding", "no_custom", "custom_first"])
+def test_extract_sounding_data_without_markers(tmp_path, change):
+    """A file without a SOUNDING DATA section followed by a CUSTOM DATA section
+    raises a ValueError instead of an UnboundLocalError."""
+    bad_file = tmp_path / "bad_diag.dat"
+    bad_file.write_text("".join(_without_markers(change)))
+    with pytest.raises(ValueError, match="bad_diag.dat"):
+        skew_t.extract_sounding_data(str(bad_file))
+
+
+def test_skew_t_skips_file_without_markers(tmp_path, caplog):
+    """An input file without the SOUNDING DATA section is skipped with a
+    warning, and the other input files are still plotted."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    # sorted first, so it is processed before the valid file
+    (input_dir / "a_bad_diag.dat").write_text("".join(_without_markers("no_sounding")))
+    with open(VALID_INPUT) as infile:
+        (input_dir / os.path.basename(VALID_INPUT)).write_text(infile.read())
+
+    # use the test configuration with the input, output and log paths changed
+    output_dir = tmp_path / "output"
+    config_lines = []
+    with open(os.path.join(os.path.dirname(__file__), "test_skew_t.yaml")) as infile:
+        for line in infile:
+            if line.startswith("input_directory:"):
+                line = f"input_directory: '{input_dir}'\n"
+            elif line.startswith("output_directory:"):
+                line = f"output_directory: '{output_dir}'\n"
+            elif line.startswith("log_directory:"):
+                line = f"log_directory: '{tmp_path / 'logs'}'\n"
+            config_lines.append(line)
+    config_file = tmp_path / "skew_t.yaml"
+    config_file.write_text("".join(config_lines))
+
+    skew_t.main(str(config_file))
+
+    assert "a_bad_diag.dat. NO PLOT GENERATED." in caplog.text
+    plots = sorted(os.listdir(output_dir))
+    assert not any(plot.startswith("a_bad_diag") for plot in plots)
+    expected = sorted(f"ssh052023_avno_doper_2023010100_diag_{lead}_hr.png"
+                      for lead in range(0, 61, 6))
+    assert plots == expected

@@ -37,6 +37,7 @@ def extract_sounding_data(input_file):
     # DATA".
     # Capture the rows of data that fall between the "SOUNDING DATA" header and the
     # "CUSTOM DATA" header.
+    start_line = end_line = None
     for idx, cur in enumerate(data):
         text = cur.split()
         if 'SOUNDING' in text:
@@ -44,6 +45,10 @@ def extract_sounding_data(input_file):
             start_line = idx
         if 'CUSTOM' in text:
             end_line = idx
+
+    if start_line is None or end_line is None or end_line <= start_line:
+        raise ValueError(f"No SOUNDING DATA section followed by a CUSTOM DATA "
+                         f"section in {os.path.basename(input_file)}")
 
     # Now extract the lines that are in the SOUNDING section.  The first line
     # contains the pressure levels in mb.
@@ -507,7 +512,13 @@ def create_skew_t(input_file: str, config: dict, logger: logging) -> None:
                        f"GENERATED.")
         return
 
-    sounding_df, plevs = extract_sounding_data(input_file)
+    # Skip a file without the expected sections, so the remaining input files are
+    # still plotted.
+    try:
+        sounding_df, plevs = extract_sounding_data(input_file)
+    except ValueError as err:
+        logger.warning(f"{err}. NO PLOT GENERATED.")
+        return
 
     # Check if sounding data consists entirely of na-values.
     all_na = check_for_all_na(sounding_df, logger)
