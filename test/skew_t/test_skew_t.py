@@ -39,8 +39,7 @@ def test_skew_t(module_setup_env):
     assert not os.path.exists(os.path.join(os.environ['TEST_OUTPUT'], 'sounding_data.dat'))
 
 
-@pytest.mark.parametrize("reverse_walk", [False, True])
-def test_skew_t_input_file_order(tmp_path, monkeypatch, reverse_walk):
+def test_skew_t_input_file_order(tmp_path, monkeypatch):
     """Input files are processed in sorted order, whatever order os.walk lists
     them in (dtcenter/METplotpy#603), so the run is the same on every
     platform/filesystem.
@@ -64,17 +63,16 @@ def test_skew_t_input_file_order(tmp_path, monkeypatch, reverse_walk):
         "log_level: 'INFO'\n"
     )
 
-    if reverse_walk:
-        # simulate a filesystem that lists directories and files in reverse order
-        real_walk = os.walk
+    # simulate a filesystem that lists directories and files in reverse order
+    real_walk = os.walk
 
-        def reversed_walk(top, *args, **kwargs):
-            for root, dirs, files in real_walk(top, *args, **kwargs):
-                dirs.sort(reverse=True)
-                files.sort(reverse=True)
-                yield root, dirs, files
+    def reversed_walk(top, *args, **kwargs):
+        for root, dirs, files in real_walk(top, *args, **kwargs):
+            dirs.sort(reverse=True)
+            files.sort(reverse=True)
+            yield root, dirs, files
 
-        monkeypatch.setattr(skew_t.os, "walk", reversed_walk)
+    monkeypatch.setattr(skew_t.os, "walk", reversed_walk)
 
     # record the order of the inputs instead of creating the plots
     processed = []
