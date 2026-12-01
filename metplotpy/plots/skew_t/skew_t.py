@@ -59,7 +59,8 @@ def extract_sounding_data(input_file):
     sounding_data: list = data[start_line + 2: end_line - 1]
 
     # Read the sounding data into a pandas dataframe from memory, so no scratch
-    # file is left in the output directory. Replace any 9999 values with NaN.
+    # file is left in the output directory. Replace any 9999 values with the
+    # string 'NA'.
     sounding_text = io.StringIO("".join(sounding_data))
     df_raw: pandas.DataFrame = pd.read_csv(sounding_text, sep=r'\s+', skiprows=1, engine='python')
     df_raw.replace(9999, 'NA', inplace=True)
