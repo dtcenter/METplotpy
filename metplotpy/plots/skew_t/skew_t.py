@@ -485,6 +485,199 @@ def check_list_for_all_nan(input_list: list) -> bool:
         return False
 
 
+def get_sounding_hours(sounding_df: pd.DataFrame, config: dict) -> list:
+    '''
+       Return the sounding hours to plot: all the hours in the sounding data, or
+       only the hours of interest in the configuration file.
+
+       Args:
+           sounding_df:  The dataframe containing the sounding data.
+           config:  A dictionary representation of the settings and their values
+                    in the configuration file.
+
+       Returns:
+           A list of the sounding hours to plot, as strings.
+    '''
+    if config['all_sounding_hours']:
+        # Columns 0-1 are Field names and their units.
+        return list(sounding_df.columns)[2:]
+
+    # Convert integers into strings in the event that the user indicated
+    # integers in the config file  instead of strings for the hours of interest.
+    return [str(cur_time) for cur_time in config['sounding_hours_of_interest']]
+
+
+def retrieve_hour_data(sounding_df: pd.DataFrame, cur_time: str, plevs: list,
+                       file_only: str, logger: logging):
+    '''
+       Retrieve the data needed for the skew T plot of one sounding hour.
+
+       Args:
+           sounding_df:  The dataframe containing the sounding data.
+           cur_time:  The sounding hour of interest.
+           plevs:  The pressure levels from the input file.
+           file_only:  The input file name, used in the log messages.
+           logger:  A common logger
+
+       Returns:
+           A dictionary with the pressure, temperature, dew point, u-winds,
+           v-winds and height lists, or None if the temperatures, relative
+           humidities, u-winds or v-winds have no data for this hour.
+    '''
+    # Retrieve all the pressures
+    all_pressure_levels = retrieve_pressures(sounding_df, cur_time, plevs)
+
+    # Convert each pressure to an integer, removing the leading 0's
+    pressure = convert_pressures_to_ints(all_pressure_levels)
+
+    # Retrieve all the temperatures
+    # The first pressure level corresponds to the 'SURF' in the original data file.
+    temperature = retrieve_temperatures(sounding_df, cur_time, all_pressure_levels)
+    if check_list_for_all_nan(temperature):
+        logger.warning(f"No data for temperatures, cannot generate skew-T plot "
+                       f"for time {cur_time} and {file_only}")
+        return None
+
+    # Retrieve all the relative humidities
+    all_rh = retrieve_rh(sounding_df, cur_time, all_pressure_levels)
+    if check_list_for_all_nan(all_rh):
+        logger.warning(f"No data for relative humidities, cannot generate skew-T "
+                       f"plot for time {cur_time} hour  and {file_only}")
+        return None
+
+    # Calculate the dew points
+    dew_pt = calculate_dewpoint(all_rh, temperature, logger)
+
+    # Wind barbs
+    u_winds, v_winds = retrieve_winds(sounding_df, cur_time, all_pressure_levels, logger)
+
+    if check_list_for_all_nan(u_winds):
+        logger.warning(f"No data for the u-winds for  {cur_time} hour and "
+                       f"{file_only}")
+        return None
+
+    if check_list_for_all_nan(v_winds):
+        logger.warning(f"No data for the v-winds for  {cur_time} hour and "
+                       f"{file_only}")
+        return None
+
+    # Retrieve the heights in meters
+    height = retrieve_height(sounding_df, cur_time, all_pressure_levels)
+
+    return {'pressure': pressure, 'temperature': temperature, 'dew_pt': dew_pt,
+            'u_winds': u_winds, 'v_winds': v_winds, 'height': height}
+
+
+def add_height_labels(skew: SkewT, hour_data: dict, config: dict) -> None:
+    '''
+       Label the heights at every decimate_barbs-th pressure level that is
+       >= 100 hPa, either along the y2 axis or next to the temperature curve.
+
+       Args:
+           skew:  The SkewT plot.
+           hour_data:  The data for this sounding hour, from retrieve_hour_data.
+           config:  A dictionary representation of the settings and their values
+                    in the configuration file.
+    '''
+    decimate = config['decimate_barbs']
+    along_y2_axis = config['level_labels_along_y2-axis']
+    for p, t, h in zip(hour_data['pressure'][::decimate],
+                       hour_data['temperature'][::decimate],
+                       hour_data['height'][::decimate]):
+        # Masking to only plot wind barbs and pressures that are >= 100 hPa
+        if p < 100:
+            continue
+        if along_y2_axis:
+            # Axis transform to move to y2 axis
+            skew.ax.text(1.08, p, round(h, 0),
+                         transform=skew.ax.get_yaxis_transform(which='tick2'))
+        else:
+            skew.ax.text(t, p, round(h, 0))
+
+
+def plot_hour(hour_data: dict, cur_time: str, title: str, config: dict,
+              logger: logging) -> None:
+    '''
+       Draw the skew T diagram for one sounding hour on a new figure.
+
+       Args:
+           hour_data:  The data for this sounding hour, from retrieve_hour_data.
+           cur_time:  The sounding hour of interest.
+           title:  The plot title.
+           config:  A dictionary representation of the settings and their values
+                    in the configuration file.
+           logger:  A common logger
+    '''
+    pressure = hour_data['pressure']
+
+    # Generate plot
+    fig = plt.figure(figsize=(config['figure_size_width'], config['figure_size_height']))
+    skew = SkewT(fig)
+
+    skew.plot(
+        pressure, hour_data['temperature'], linewidth=config['temp_line_thickness'],
+        linestyle=config['temp_line_style'], color=config['temp_line_color']
+        )
+    logger.info(f"Generate the dew point line for  {cur_time} hour")
+    skew.plot(pressure, hour_data['dew_pt'], linewidth=config['dewpt_line_thickness'],
+              linestyle=config['dewpt_line_style'], color=config['dewpt_line_color'])
+
+    # Adiabat and mixing lines.
+    if config['display_dry_adiabats']:
+        logger.info("Adding dry adiabat lines.")
+        skew.plot_dry_adiabats()
+    if config['display_moist_adiabats']:
+        logger.info("Adding moist adiabat lines.")
+        skew.plot_moist_adiabats()
+    if config['display_mixing_lines']:
+        logger.info("Adding mixing lines.")
+        skew.plot_mixing_lines()
+
+    # Wind barbs
+    # Resampling the windbarbs by getting the decimate_barbs value.
+    # Sample only every nth wind barb.  If decimate = 1, no resampling
+    # will be performed and the original number of available windbarbs will
+    # be plotted.
+    decimate = config['decimate_barbs']
+    if config['display_windbarbs']:
+        logger.info("Adding wind barbs.")
+        skew.plot_barbs(pressure[::decimate], hour_data['u_winds'][::decimate],
+                        hour_data['v_winds'][::decimate])
+
+    # Add height labels
+    add_height_labels(skew, hour_data, config)
+
+    # Focus in on curves to eliminate "white space" in plot.
+    if config['set_x_axis_limits']:
+        skew.ax.set_xlim(config['x_axis_min'], config['x_axis_max'])
+
+    plt.title(title)
+
+
+def save_plot(input_file: str, cur_time: str, config: dict) -> None:
+    '''
+       Save the current figure in the output directory, using the input file
+       name with the sounding hour appended and a '.png' extension, then close
+       all figures.
+
+       Args:
+           input_file:  The input file of interest.
+           cur_time:  The sounding hour of interest.
+           config:  A dictionary representation of the settings and their values
+                    in the configuration file.
+    '''
+    output_dir = config['output_directory']
+    os.makedirs(output_dir, exist_ok=True)
+    full_filename_only, _ = os.path.splitext(input_file)
+    filename_only = os.path.basename(full_filename_only)
+    renamed = filename_only + "_" + cur_time + "_hr.png"
+    plot_file = os.path.join(output_dir, renamed)
+
+    plt.savefig(plot_file)
+    # Close any open figures to prevent having too many open figures.
+    plt.close('all')
+
+
 def create_skew_t(input_file: str, config: dict, logger: logging) -> None:
     '''
 
@@ -527,159 +720,23 @@ def create_skew_t(input_file: str, config: dict, logger: logging) -> None:
         logger.warning(f"NO DATA to plot for {file_only}. NO PLOT GENERATED.")
         return
 
-    # For each hour of available sounding data, generate a skew T plot.
-    # Each column contains all the sounding data for a particular hour 0-240
-    columns = list(sounding_df.columns)
-
     date_ymdh, basin_storm = retrieve_date_and_basin(input_file)
 
-    # Limit times to those specified in the configuration file.
-    if config['all_sounding_hours']:
-        # Columns 0-1 are Field names and their units.
-        times_list = columns[2:]
-    else:
-        times_list_config = config['sounding_hours_of_interest']
-        # Convert integers into strings in the event that the user indicated
-        # integers in the config file  instead of strings for the hours of interest.
-        times_list = [str(cur_time) for cur_time in times_list_config]
-
-    for cur_time in times_list:
+    # For each hour of available sounding data (or only the hours of interest
+    # in the configuration file), generate a skew T plot.
+    for cur_time in get_sounding_hours(sounding_df, config):
         logger.info(f"Creating plot for the {cur_time} hour sounding.")
 
-        # Retrieve all the pressures
-        all_pressure_levels = retrieve_pressures(sounding_df, cur_time, plevs)
-
-        # Convert each pressure to an integer, removing the leading 0's
-        pressure = convert_pressures_to_ints(all_pressure_levels)
-
-        # Retrieve all the temperatures
-        # The first pressure level corresponds to the 'SURF' in the original data file.
-        temperature = retrieve_temperatures(sounding_df, cur_time, all_pressure_levels)
-        all_temps_nan = check_list_for_all_nan(temperature)
-        if all_temps_nan:
-            logger.warning(f"No data for temperatures, cannot generate skew-T plot "
-                           f"for time {cur_time} and {file_only}")
+        hour_data = retrieve_hour_data(sounding_df, cur_time, plevs, file_only, logger)
+        if hour_data is None:
             continue
 
-        # Retrieve all the relative humidities
-        all_rh = retrieve_rh(sounding_df, cur_time, all_pressure_levels)
-        all_rh_nan = check_list_for_all_nan(all_rh)
-        if all_rh_nan:
-            logger.warning(f"No data for relative humidities, cannot generate skew-T "
-                           f"plot for time {cur_time} hour  and {file_only}")
-            continue
+        title = "Skew T for " + date_ymdh + " " + basin_storm + " hour: " + str(cur_time)
+        plot_hour(hour_data, cur_time, title, config, logger)
 
-        # Calculate the dew points
-        dew_pt = calculate_dewpoint(all_rh, temperature, logger)
-
-        # Wind barbs
-        u_winds, v_winds = retrieve_winds(sounding_df, cur_time, all_pressure_levels, logger)
-
-        u_winds_all_nan = check_list_for_all_nan(u_winds)
-        if u_winds_all_nan:
-            logger.warning(f"No data for the u-winds for  {cur_time} hour and "
-                           f"{file_only}")
-            continue
-
-        v_winds_all_nan = check_list_for_all_nan(v_winds)
-        if v_winds_all_nan:
-            logger.warning(f"No data for the v-winds for  {cur_time} hour and "
-                           f"{file_only}")
-            continue
-
-        # Retrieve the heights in meters
-        height = retrieve_height(sounding_df, cur_time, all_pressure_levels)
-
-        # Generate plot
-        fig_width = config['figure_size_width']
-        fig_height = config['figure_size_height']
-        fig = plt.figure(figsize=(fig_width, fig_height))
-        skew = SkewT(fig)
-
-        temp_linewidth = config['temp_line_thickness']
-        temp_linestyle = config['temp_line_style']
-        temp_linecolor = config['temp_line_color']
-        skew.plot(
-            pressure, temperature,  linewidth=temp_linewidth,
-            linestyle=temp_linestyle, color=temp_linecolor
-            )
-        dewpt_linewidth = config['dewpt_line_thickness']
-        dewpt_linestyle = config['dewpt_line_style']
-        dewpt_linecolor = config['dewpt_line_color']
-        logger.info(f"Generate the dew point line for  {cur_time} hour")
-        skew.plot(pressure, dew_pt, linewidth=dewpt_linewidth,
-                  linestyle=dewpt_linestyle, color=dewpt_linecolor)
-
-        # Adiabat and mixing lines.
-        if config['display_dry_adiabats']:
-            logger.info("Adding dry adiabat lines.")
-            skew.plot_dry_adiabats()
-        if config['display_moist_adiabats']:
-            logger.info("Adding moist adiabat lines.")
-            skew.plot_moist_adiabats()
-        if config['display_mixing_lines']:
-            logger.info("Adding mixing lines.")
-            skew.plot_mixing_lines()
-
-        # Wind barbs
-        # Resampling the windbarbs by getting the decimate_barbs value.
-        # Sample only every nth wind barb.  If decimate = 1, no resampling
-        # will be performed and the original number of available windbarbs will
-        # be plotted.
-        decimate = config['decimate_barbs']
-
-        if config['display_windbarbs']:
-            logger.info("Adding wind barbs.")
-            skew.plot_barbs(pressure[::decimate], u_winds[::decimate], v_winds[
-                                                                       ::decimate])
-
-        # Add height labels
-        for p, t, h in zip(pressure[::decimate], temperature[::decimate],
-                           height[::decimate]):
-            # Masking to only plot wind barbs and pressures that are >= 100 hPa
-            if p >= 100:
-                # Heights adjacent to temperature curve. Either along the y2 axis
-                # or next to the temperature curve
-                if config['level_labels_along_y2-axis']:
-                    # Axis transform to move to y2 axis
-                    skew.ax.text(1.08, p, round(h, 0),
-                                 transform=skew.ax.get_yaxis_transform(which='tick2'))
-
-                else:
-                    skew.ax.text(t, p, round(h, 0))
-
-                title = "Skew T for " + date_ymdh + " " + basin_storm + " hour: " \
-                        + str(cur_time)
-
-        # Focus in on curves to eliminate "white space" in plot.
-        if config['set_x_axis_limits']:
-            x_axis_min = config['x_axis_min']
-            x_axis_max = config['x_axis_max']
-            skew.ax.set_xlim(x_axis_min, x_axis_max)
-
-        plt.title(title)
-
-        # Save the plots/figures in the output directory as specified, using
-        # the same name as the input file, appending the hour of the sounding to
-        # the data file name, then replacing the datat file extension
-        # with '.png'.
-
-        # Create the plot files in the output directory specified in the config
+        # Save the plots/figures in the output directory specified in the config
         # file.
-        output_dir = config['output_directory']
-        try:
-            os.makedirs(output_dir, exist_ok=True)
-        except FileExistsError:
-            # Ignore if file/directory already exists, this is OK.
-            pass
-        full_filename_only, _ = os.path.splitext(input_file)
-        filename_only = os.path.basename(full_filename_only)
-        renamed = filename_only + "_" + cur_time + "_hr.png"
-        plot_file = os.path.join(output_dir, renamed)
-
-        plt.savefig(plot_file)
-        # Close any open figures to prevent having too many open figures.
-        plt.close('all')
+        save_plot(input_file, cur_time, config)
         logger.info(f"Finished generating plots for {cur_time} hr in {file_only}")
 
     return
