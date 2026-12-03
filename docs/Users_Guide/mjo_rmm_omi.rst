@@ -37,9 +37,7 @@ modules from the METplotpy and METcalcpy repositories.
 Required Packages:
 ==================
 
-* metplotpy
-* numpy 
-
-
-
-
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.

@@ -48,23 +48,15 @@ These files are used by the image comparison test:
 Required Packages
 =================
 
-* Python
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
 
-* Matplotlib
+This plot also requires the following additional packages:
 
 * metcalcpy (see :numref:`METcalcpy_conda`)
-
 * metdataio
-  
-* numpy
-
-* xarray
-
-* pandas
-
-* cmocean
-
-* pyyaml
 
 
 How to Use

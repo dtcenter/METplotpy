@@ -18,6 +18,18 @@ This plot was developed to support plotting MPR (matched pair) data from the MET
   In addition to selecting the two continuous variables to plot, the points in the scatter plot are colored based on
   their value.  These colors are determined by specifying a colormap in the user configuration file.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 
