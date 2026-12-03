@@ -187,6 +187,10 @@ class ModeFieldPlot:
             gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray", alpha=0.5)
             gl.top_labels = False
             gl.right_labels = False
+            # geo labels only apply to non-rectangular map boundaries. Turning them
+            # off avoids a cartopy < 0.26 bug with matplotlib >= 3.11 that moves the
+            # panel title to y=inf, which breaks tight_layout and bbox_inches="tight"
+            gl.geo_labels = False
             ax.set_title(title, fontsize=11, fontweight="bold")
 
         if label_objects:
@@ -291,6 +295,10 @@ class ModeFieldPlot:
             gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray", alpha=0.5)
             gl.top_labels = False
             gl.right_labels = False
+            # geo labels only apply to non-rectangular map boundaries. Turning them
+            # off avoids a cartopy < 0.26 bug with matplotlib >= 3.11 that moves the
+            # panel title to y=inf, which breaks tight_layout and bbox_inches="tight"
+            gl.geo_labels = False
             ax.set_title(title, fontsize=11, fontweight="bold")
 
         cbar = fig.colorbar(im, ax=axes, shrink=0.75, pad=0.02, extend="max")
