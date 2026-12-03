@@ -6,19 +6,55 @@ Installation guide for METplotpy
 ================================
 
 METplotpy is written entirely in Python and uses YAML configuration files
-and relies on the METcalcpy package. The version numbers (when provided)
-indicate the *minimum* version number for that package.  Some plots may require
-additional packages that are not listed below.
+and relies on the METcalcpy package.
 
 .. _python_req:
 
 Python Requirements
 -------------------
 
-The requirements below come directly from the **requirements.txt** 
-file at the top level of the repository.
+**Python 3.12+** - Python 3.12 or higher must be installed.
+
+The third-party Python packages that METplotpy requires at runtime are
+listed in the **requirements.txt** file at the top level of the repository.
+The version numbers indicate the *minimum* version of each package (and an
+upper limit where a newer version is known not to work). The list below is
+included directly from that file, so it is always up to date. These packages
+are installed automatically with METplotpy through **pyproject.toml**. The
+test tools (pytest and pip) are installed separately with the optional
+``[test]`` extra described in
+:ref:`Installing the test tools <installation_test_tools>` below.
 
 .. literalinclude:: ../../requirements.txt
+
+The **nco_requirements.txt** file, also at the top level of the repository,
+lists the packages for NCO (NOAA Central Operations) installations.
+
+Some plots require additional packages that are not in **requirements.txt**.
+These are listed in the **Required Packages** section of each plot's
+documentation.
+
+The packages in **requirements.txt** are installed by pip when METplotpy is
+installed (see the conda environment instructions below). To install only
+these packages, run one of the following from the top level of the METplotpy
+repository:
+
+**conda** (use the conda-forge channel):
+
+.. code-block:: ini
+
+  conda install -c conda-forge --file requirements.txt
+
+**pip**:
+
+.. code-block:: ini
+
+  pip install -r requirements.txt
+
+Some packages have different names under pip and conda.
+If an additional package cannot be found under the name given in the
+documentation, search for it on `conda-forge <https://conda-forge.org/packages/>`_
+or `PyPI <https://pypi.org/>`_.
 
 
 Retrieve METplotpy Code
@@ -47,8 +83,15 @@ base directory, then run the following commands.
   $ conda activate metplotpy
   (metplotpy)$ pip install -e .
 
-This will install METplotpy into the conda env, along with all the dependencies
-listed above in **requirements.txt**.
+This will install METplotpy into the conda env, along with all the
+dependencies listed in **requirements.txt** (see :numref:`python_req`).
+
+To install those dependencies from conda-forge instead of PyPI, run the
+following before ``pip install -e .``:
+
+.. code-block:: ini
+
+  (metplotpy)$ conda install -c conda-forge --file requirements.txt
 
 If you already have an environment set up, or want to install METplotpy without
 the dependencies, add the `--no-deps` argument to pip.
@@ -56,6 +99,18 @@ the dependencies, add the `--no-deps` argument to pip.
 .. code-block:: ini
 
   $ pip install -e . --no-deps
+
+.. _installation_test_tools:
+
+To also install the test tools (pytest and pip) needed to run the unit tests,
+add the optional ``[test]`` extra:
+
+.. code-block:: ini
+
+  (metplotpy)$ pip install -e ".[test]"
+
+METcalcpy is not installed by these commands. Install it as described in
+:ref:`METcalcpy_conda` below before using METplotpy or running the tests.
 
 .. _METcalcpy_conda:
 
@@ -121,9 +176,8 @@ repository, and/or developed outside of the DTC.
 
 The plots that reside in the *METplotpy/metplotpy/plots* directory were
 developed by the DTC and were primarily created to replace the R script
-implementation of plotting done in METviewer.  These plots were written
-using Python plotly, with the exception of the performance diagram, which
-was written using Matplotlib.  The plots in the contributed directory may
-have different Python and third party Python package requirements that
-differ from the packages and versions specified in the
-:numref:`python_req` section.
+implementation of plotting done in METviewer.  These plots are written
+using Matplotlib.  The plots in the contributed directory may require
+additional third-party Python packages beyond those listed in the
+:numref:`python_req` section.  These are listed in the
+**Required Packages** section of each plot's documentation.

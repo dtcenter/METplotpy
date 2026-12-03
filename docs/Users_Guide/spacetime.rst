@@ -15,23 +15,12 @@ instructions on creating a spacetime (cross-spectra)  plot.
 Required Packages
 =================
 
-* Python 3.8.8
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
 
-* metcalcpy
+This plot also requires the following additional packages:
 
-* metplotpy
-
-* netcdf4 1.5.6
-
-* numpy 1.20.2
-
-* pandas 1.2.3
-
-* pyngl 1.6.1
-
-* scipy 1.5.3
-
-* xarray 0.17.0
-
-
-
+* metcalcpy (see :numref:`METcalcpy_conda`)
+* pyngl

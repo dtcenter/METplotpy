@@ -9,6 +9,18 @@ probabilistic forecasts.
 For more information about reliability diagrams, refer to the
 `METviewer documentation <https://metplus.readthedocs.io/projects/metviewer/en/latest/Users_Guide/reliabilityplots.html>`_.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to the :numref:`python_req` section for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 
