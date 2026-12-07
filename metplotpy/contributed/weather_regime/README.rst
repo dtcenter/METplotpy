@@ -14,8 +14,6 @@ numpy
 
 cmocean
 
-psutil
-
 pytest
 
 pyyaml
