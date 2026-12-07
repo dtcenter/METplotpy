@@ -2,29 +2,18 @@ README
 
 **Required packages**
 
-Python 3.6.3
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+METplotpy repository. See the Python Requirements section of the
+`METplotpy User's Guide installation instructions
+<https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html>`_
+for these packages and for installation instructions.
 
-Matplotlib 3.3.1
+This plot also requires the following additional packages:
 
-Cartopy 0.17.1
+* metcalcpy (see the installation instructions above)
 
-metcalcpy  (see README of github.com/dtcenter/METcalcpy for instructions to install locally into your conda env)
-
-numpy
-
-cmocean
-
-pytest
-
-pyyaml
-
-sklearn
-
-scipy
-
-eofs
-
-*(Please add any other packages to this list, if we accidentally omitted any)*
+* cmocean
 
 **Description**
 
