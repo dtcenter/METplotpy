@@ -15,14 +15,10 @@ Python Requirements
 
 **Python 3.12+** - Python 3.12 or higher must be installed.
 
-The third-party Python packages that METplotpy requires at runtime are
-listed in the **requirements.txt** file at the top level of the repository.
-The version numbers indicate the *minimum* version of each package (and an
-upper limit where a newer version is known not to work). The list below is
-included directly from that file, so it is always up to date. These packages
-are installed automatically with METplotpy through **pyproject.toml**. The
-test tools (pytest and pip) are installed separately with the optional
-``[test]`` extra described in
+The runtime requirements below are listed in the **requirements.txt**
+file at the top level of the repository. They are installed automatically
+with METplotpy through **pyproject.toml**. The test tools (pytest and pip)
+are installed separately with the optional ``[test]`` extra described in
 :ref:`Installing the test tools <installation_test_tools>` below.
 
 .. literalinclude:: ../../requirements.txt
