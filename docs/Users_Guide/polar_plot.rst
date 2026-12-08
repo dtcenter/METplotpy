@@ -23,6 +23,7 @@ packages and for installation instructions.
 This plot also requires the following additional packages:
 
 * metcalcpy (see :numref:`METcalcpy_conda`)
+* pillow (imported as PIL)
 * pyproj
 * pyresample
 
