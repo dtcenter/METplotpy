@@ -58,6 +58,10 @@ This plot also requires the following additional packages:
 * metcalcpy (see :numref:`METcalcpy_conda`)
 * metdataio
 
+METdataio is not used by the plotting code itself. It is needed to run
+the METplus stratosphere use cases, which use METdataio's METreadnc to
+read the input data.
+
 
 How to Use
 ==========
