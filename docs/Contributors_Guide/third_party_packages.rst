@@ -3,7 +3,8 @@ Add Additional Third-Party Packages to the GitHub Actions tests
 ***************************************************************
 
 If necessary, add any new packages, with their minimum version, to the
-**requirements.txt** file (and, if applicable, the **nco_requirements.txt**
+**requirements.txt** file (if new packages are used by plots in the METplotpy/metplotpy/plots directory, then include these in the
+**nco_requirements.txt**
 file) in the top level GitHub directory. Do not list package versions in the
 METplotpy User's Guide. The
 `Python Requirements
