@@ -41,3 +41,9 @@ The Python packages required by METplotpy, and their minimum versions,
 are listed in the **requirements.txt** file at the top level of the
 repository. Refer to :numref:`python_req` for these
 packages and for installation instructions.
+
+The plotting code, **plot_mjo_indices.py**, only uses packages listed in
+**requirements.txt**, so no additional packages are listed for these plots.
+METcalcpy is not needed to make the plots, but it is needed to run the
+METplus use cases, which call **compute_mjo_indices.py** in METcalcpy to
+calculate the MJO indices (see :numref:`METcalcpy_conda`).

@@ -5,7 +5,7 @@ MaKE MaKI Plots
 Description
 ===========
 
-The **plot_mjo_enso.py** code (found in the METplotpy repository)
+The **plot_mjo_enso_indices.py** code (found in the METplotpy repository)
 supports the generation of the ENSO MaKE MaKI calculation and plotting.
 These indices are calculated by **compute_mjo_enso.py** in the METcalcpy
 repository. These modules are used as part of METplus use cases.
@@ -33,3 +33,9 @@ The Python packages required by METplotpy, and their minimum versions,
 are listed in the **requirements.txt** file at the top level of the
 repository. Refer to :numref:`python_req` for these
 packages and for installation instructions.
+
+The plotting code, **plot_mjo_enso_indices.py**, only uses packages listed in
+**requirements.txt**, so no additional packages are listed for this plot.
+METcalcpy is not needed to make the plot, but it is needed to run the
+METplus use case, which calls **compute_mjo_enso.py** in METcalcpy to
+calculate the MaKE and MaKI indices (see :numref:`METcalcpy_conda`).
