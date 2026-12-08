@@ -43,7 +43,7 @@ Required Packages
 
 The Python packages required by METplotpy, and their minimum versions,
 are listed in the **requirements.txt** file at the top level of the
-repository. Refer to the :numref:`python_req` section for these
+repository. Refer to :numref:`python_req` for these
 packages and for installation instructions.
 
 This plot also requires the following additional packages:
@@ -122,7 +122,7 @@ Perform the following:
 
 * To use the conda environment, verify the conda environment
   is running and has the required
-  Python packages listed in the :numref:`python_req` section and in the
+  Python packages listed in :numref:`python_req` and in the
   **Required Packages** section above.
 
 * Set the METPLOTPY_BASE environment variable to point to

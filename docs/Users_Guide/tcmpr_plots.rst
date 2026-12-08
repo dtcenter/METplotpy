@@ -48,7 +48,7 @@ Required Packages
 
 The Python packages required by METplotpy, and their minimum versions,
 are listed in the **requirements.txt** file at the top level of the
-repository. Refer to the :numref:`python_req` section for these
+repository. Refer to :numref:`python_req` for these
 packages and for installation instructions.
 
 This plot also requires the following additional packages:
