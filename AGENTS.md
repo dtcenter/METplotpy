@@ -27,8 +27,10 @@ pull request rather than silently following one.
   and an entry for those tests in `.github/workflows/unit_tests.yaml`.
 - A new plot needs a page in `docs/Users_Guide/`, added to the toctree in
   `docs/Users_Guide/index.rst`.
-- A new third-party package goes in `requirements.txt` and in the Python
-  Requirements section of `docs/Users_Guide/installation.rst`.
+- A new third-party package goes in `requirements.txt`, with its minimum
+  version. List it by name (without a version) in the plot's Required Packages
+  section only if it is not in `requirements.txt`. Do not list package versions
+  in the User's Guide.
 
 ## Pull requests
 
