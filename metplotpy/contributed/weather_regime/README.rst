@@ -13,8 +13,6 @@ This plot also requires the following additional packages:
 
 * metcalcpy (see the installation instructions above)
 
-* cmocean
-
 **Description**
 
 plot_weather_regime.py contains the plotting portion for 3 scripts (elbow.py, Calc_EOF.py, and K_means.py)
