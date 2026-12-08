@@ -7,3 +7,4 @@ pandas>=3.0.2
 pytest>=9.0.3
 pyyaml>=6.0.3
 xarray>=2026.4.0
+cartopy>=0.25.0
