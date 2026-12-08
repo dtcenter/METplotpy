@@ -35,8 +35,6 @@ packages and for installation instructions.
 This plot also requires the following additional packages:
 
 * metcalcpy (see :numref:`METcalcpy_conda`)
-* cmocean
-
 
 How to Use
 ==========
