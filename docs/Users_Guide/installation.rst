@@ -173,7 +173,7 @@ repository, and/or developed outside of the DTC.
 The plots that reside in the *METplotpy/metplotpy/plots* directory were
 developed by the DTC and were primarily created to replace the R script
 implementation of plotting done in METviewer.  These plots are written
-using Matplotlib.  The plots in the contributed directory may require
+using Matplotlib.  Some plots may require
 additional third-party Python packages beyond those listed in
 :numref:`python_req`.  These are listed in the
 **Required Packages** section of each plot's documentation.
