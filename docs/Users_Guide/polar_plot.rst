@@ -15,27 +15,17 @@ python polar_ice_plot.py
 Required Packages:
 ==================
 
-* metplotpy
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
 
-* netcdf4 1.5.6
+This plot also requires the following additional packages:
 
-* numpy 1.20.2
-
-* pandas 1.2.3
-
-* scipy 1.5.3
-
-* xarray 0.16.0
-
-* cartopy 0.18.0
-
-* matplotlib 3.3.0
-
-* pyproj 2.4.2
-
-* pyresample 2.1.3
-
-* pillow 8.3.1
+* metcalcpy (see :numref:`METcalcpy_conda`)
+* pillow (imported as PIL)
+* pyproj
+* pyresample
 
 
 Example
@@ -99,8 +89,9 @@ To generate the example Polar Ice plot (i.e., using settings in the
 **polar_ice.yaml** configuration file) perform the following:
 
 *  If using the conda environment, verify the conda environment
-   is running and has the required Python packages specified in the
-   **Required Packages** section above.
+   is running and has the required Python packages listed in
+   :numref:`python_req` and in the **Required Packages**
+   section above.
 
 * Set the METPLOTPY_BASE environment variable to point to
   *$METPLOTPY_BASE*, where $METPLOTPY_BASE is the directory where you saved the

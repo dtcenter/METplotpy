@@ -27,30 +27,14 @@ These files are used by the image comparison test:
 Required Packages
 =================
 
-* Python 3.6.3
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
 
-* Matplotlib 3.3.1
-
-* Cartopy 0.17.1
+This plot also requires the following additional packages:
 
 * metcalcpy (see :numref:`METcalcpy_conda`)
-  
-* numpy
-
-* cmocean
-
-* psutil
-
-* pytest
-
-* pyyaml
-
-* sklearn
-
-* scipy
-
-* eofs
-
 
 How to Use
 ==========
