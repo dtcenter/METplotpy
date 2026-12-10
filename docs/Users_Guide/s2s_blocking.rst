@@ -16,26 +16,14 @@ documentation <https://metplus.readthedocs.io/en/latest/generated/model_applicat
 Required Packages
 =================
 
-* Python 3.8
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
 
-* Matplotlib 3.3.1
+This plot also requires the following additional packages:
 
-* Cartopy 0.17.1
-
-* metcalcpy  (refer to :numref:`METcalcpy_conda`)
-  
-* numpy
-
-* psutil
-
-* pytest
-
-* pyyaml
-
-* scikit-image
-
-* scipy
-
+* metcalcpy (see :numref:`METcalcpy_conda`)
 
 
 How to Use

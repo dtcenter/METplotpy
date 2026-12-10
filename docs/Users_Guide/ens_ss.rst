@@ -8,6 +8,18 @@ The theory is that RMSE of the ensemble mean should have roughly a 1-1
 relationship with the ensemble spread (i.e., standard deviation of the
 ensemble member values). Ensemble spread-skill plot measures that relationship.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 

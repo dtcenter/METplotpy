@@ -12,6 +12,17 @@ For more information about the MET Grid-Diag tool, please refer to the
 `documentation
 <https://metplus.readthedocs.io/projects/met/en/latest/Users_Guide/grid-diag.html>`_.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
 
 Example
 =======
@@ -204,9 +215,8 @@ variable:
 Perform the following:
 
 * If using a conda environment, verify that the conda environment is
-  running and has the required Python packages outlined in the
-  `Python Requirements section
-  <https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html#python-requirements>`_:
+  running and has the required Python packages outlined in
+  :numref:`python_req`:
 
 * Clone the METplotpy repository from GitHub.  First, make the directory:
 

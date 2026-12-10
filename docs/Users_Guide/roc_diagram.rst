@@ -15,6 +15,18 @@ refer to the
 `METviewer documentation
 <https://metplus.readthedocs.io/projects/metviewer/en/latest/Users_Guide/rocplot.html>`_.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 
@@ -243,7 +255,7 @@ Perform the following:
 
 * To use the conda environment, verify the conda environment
   is running and has the required
-  Python packages outlined in the `Python Requirements section <https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html#python-requirements>`_.
+  Python packages outlined in :numref:`python_req`.
 
 
 * Set the METPLOTPY_BASE environment variable to point to
