@@ -21,20 +21,14 @@ for instructions on how to generate a Hovmoeller diagram.
 Required Packages:
 ==================
 
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
 
-* metcalcpy
+This plot also requires the following additional packages:
 
-* netcdf4 1.5.7 or above
-
-* numpy 1.22.3
-
-* pandas 1.4.2
-
-* plotly 5.7.0 or above
-
-* scipy 1.8.0 or above
-
-* xarray 2022.3.0
+* metcalcpy (see :numref:`METcalcpy_conda`)
 
 
 Example
@@ -213,8 +207,8 @@ Perform the following:
 
 * To use the conda environment, verify the conda environment
   is running and has the required
-  Python packages outlined in the `Python Requirements section <https://metplus.readthedocs.io/projects/metplotpy/en/latest/Users_Guide/installation.html#python-requirements>`_
-  (and from the Required Packages section above).
+  Python packages outlined in :numref:`python_req`
+  and in the **Required Packages** section above.
 
 * Set the PYTHONPATH environment variable:
 

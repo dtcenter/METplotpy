@@ -43,6 +43,18 @@ boxplot, a reliability plot will have a corresponding config file with settings 
 However, the TCMPR plotter code will now need to be invoked for each of these special plot type/config file
 combinations.
 
+Required Packages
+=================
+
+The Python packages required by METplotpy, and their minimum versions,
+are listed in the **requirements.txt** file at the top level of the
+repository. Refer to :numref:`python_req` for these
+packages and for installation instructions.
+
+This plot also requires the following additional packages:
+
+* metcalcpy (see :numref:`METcalcpy_conda`)
+
 Example
 =======
 
