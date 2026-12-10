@@ -20,7 +20,6 @@ METplotpy Version 13.0.0-rc2 release notes (20261210)
 .. dropdown:: Bugfixes
 
    * Bugfix: Spread/skill Python plot is broken; the fix is in METcalcpy (`#594 <https://github.com/dtcenter/METplotpy/issues/594>`_, `dtcenter/METcalcpy#501 <https://github.com/dtcenter/METcalcpy/issues/501>`_)
-
    * Bugfix: Make skew-T input file order deterministic so sounding_data.dat is the same on every runner (`#603 <https://github.com/dtcenter/METplotpy/issues/603>`_)
 
 .. dropdown:: Documentation
@@ -30,7 +29,6 @@ METplotpy Version 13.0.0-rc2 release notes (20261210)
 .. dropdown:: Repository, build, and test
 
    * Install dependencies on pip install, remove test tools from runtime requirements, and fix requires-python (`#593 <https://github.com/dtcenter/METplotpy/issues/593>`_)
-
    * Update the Read the Docs build image from ubuntu-22.04 to ubuntu-24.04 (`dtcenter/METplus#3262 <https://github.com/dtcenter/METplus/issues/3262>`_)
 
 
