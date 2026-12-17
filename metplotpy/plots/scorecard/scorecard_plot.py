@@ -65,12 +65,22 @@ class ScorecardPlot():
         # Input data
         #
         self.input_dir = configs['met_stat_input']
-        self.ymd_start = configs['ymd_start']
-        self.ymd_end = configs['ymd_end']
+
+        # Date settings are only required if met_stat_input contains ${init},
+        # i.e. the .stat files are stored in one directory per date.
+        self.uses_date_dirs = '${init}' in self.input_dir
+        self.ymd_start = configs.get('ymd_start')
+        self.ymd_end = configs.get('ymd_end')
 
         # increment datetime in days
-        self.increment = configs['increment']
-        self.init = configs['init']
+        self.increment = configs.get('increment', 1)
+        self.init = configs.get('init')
+        if self.uses_date_dirs:
+            missing = [key for key in ('init', 'ymd_start', 'ymd_end')
+                       if configs.get(key) is None]
+            if missing:
+                raise ValueError(f"met_stat_input contains ${{init}}, so {missing} "
+                                 "must also be set")
 
         # Optional glob pattern(s) selecting which .stat files to read from each
         # date directory, e.g. '*grid2obs*.stat'.  Default: every .stat file.
@@ -200,6 +210,15 @@ class ScorecardPlot():
             bad_dir = next(iter(problem_by_dir))
             raise FileNotFoundError(f"{bad_dir}: {problem_by_dir[bad_dir]}")
 
+        # Without ${init} in met_stat_input there are no date directories, so
+        # read every matching file from every directory
+        if not date_pos:
+            all_files = [f for curr_dir in final_list for f in files_by_dir[curr_dir]]
+            safe_log(self.logger, 'info',
+                     f"Reading {len(all_files)} .stat file(s) matching "
+                     f"{self.stat_file_patterns} from {len(final_list)} directory(ies)")
+            return all_files
+
         # A date is complete only if every one of its directories has files
         bad_dates = {}
         for curr_dir, reason in problem_by_dir.items():
@@ -253,70 +272,47 @@ class ScorecardPlot():
          a pandas dataframe containing the data
 
         """
-        # Get all the dates of interest
-        increment = int(self.increment)
-        date_start = datetime.strptime(self.ymd_start, self.init)
-        date_end = datetime.strptime(self.ymd_end, self.init)
-
+        # Get all the dates of interest (only used if met_stat_input has ${init})
         all_dates = []
-        while date_start <= date_end:
-            all_dates.append(date_start.strftime(self.init))
-            date_start = date_start + pd.Timedelta(days=increment)
+        if self.uses_date_dirs:
+            increment = int(self.increment)
+            date_start = datetime.strptime(self.ymd_start, self.init)
+            date_end = datetime.strptime(self.ymd_end, self.init)
+            while date_start <= date_end:
+                all_dates.append(date_start.strftime(self.init))
+                date_start = date_start + pd.Timedelta(days=increment)
 
-        # Substitute variables that aren't "init"
-
-        # keep track of the index of variable names, to be used later when creating
-        # relevant file directories
-        matches = re.finditer(r'\$\{([^}^{]+)\}', self.input_dir)
+        # Find the ${...} variables in input_dir, in order of first appearance.
+        # Keep track of the index of each variable name, to be used later when
+        # creating relevant file directories
+        var_names = list(dict.fromkeys(re.findall(r'\$\{([^}^{]+)\}', self.input_dir)))
         yaml_var_vals = {}
         var_index = {}
 
-        for idx, curr_match in enumerate(matches):
-            curr_matchobj = curr_match[0]
-            var = re.match(r'.*{(.*)\}', curr_matchobj)
-            # user's "variable" name in the input_dir setting
-            match = var.group(1)
-
-            # evaluate the non-init variables from  'init'
-            if match != 'init':
-                if isinstance(self.configs[match], list):
-                    # variable's value is a list of settings
-                    var_index[idx] = match
-                    yaml_var_vals[match] = self.configs[match]
-                else:
-                    # variable's value is a single value
-                    var_index[idx] = match
-                    yaml_var_vals[match] = [self.configs[match]]
-            else:
+        for idx, var_name in enumerate(var_names):
+            var_index[idx] = var_name
+            if var_name == 'init':
                 # init variable, defines date directories
-                var_index[idx] = match
-                yaml_var_vals[match] = all_dates
+                yaml_var_vals[var_name] = all_dates
+            elif isinstance(self.configs[var_name], list):
+                # variable's value is a list of settings
+                yaml_var_vals[var_name] = [str(val) for val in self.configs[var_name]]
+            else:
+                # variable's value is a single value
+                yaml_var_vals[var_name] = [str(self.configs[var_name])]
 
-        all_var_vals = yaml_var_vals.values()
-        all_values = []
+        # Get cartesian product of the variable values (pass in the unpacked
+        # values to get the desired cartesian product)
+        all_values = list(itertools.product(*yaml_var_vals.values()))
 
-        # Get cartesian product of the variable values (pass in the unpacked all_var_vals
-        # to get the desired cartesian product)
-        for _ in itertools.product(*all_var_vals):
-            all_values.append(_)
-
-        # Create the full input directories with all variables substituted with actual values
+        # Create the full input directories with all variables substituted with
+        # actual values. Only the ${name} tokens are replaced, so the variable
+        # names may appear elsewhere in the path (e.g. a "model_output" directory)
         final_list = []
-
         for curr_value in all_values:
-            string = self.input_dir
-            for v_idx in var_index:
-                pattern = var_index[v_idx]
-                repl = curr_value[v_idx]
-                if v_idx > 0:
-                    string = result
-                result = re.sub(pattern, repl, string)
-
-                # Remove the $, {, and } from each directory path
-                result = re.sub('\\$', '', result)
-                result = re.sub('{', '', result)
-                result = re.sub('}', '', result)
-
+            result = self.input_dir
+            for v_idx, var_name in var_index.items():
+                result = result.replace(f'${{{var_name}}}', curr_value[v_idx])
             final_list.append(result)
 
         all_files = self.find_input_files(final_list, all_values, var_index, all_dates)
@@ -561,6 +557,18 @@ class ScorecardPlot():
         # Pair the models case by case (event equalization), otherwise the
         # significance test subtracts arrays of different lengths.
         result = self.equalize_cases(result, list(filter_keys.keys()))
+
+        # Range of valid times of all cases on the scorecard, shown in the
+        # subtitle if ymd_start/ymd_end are not set. (scorecard_stats.txt only
+        # keeps the valid time of the first case of each cell.)
+        self.valid_range = None
+        valid_beg = 'fcst_valid_beg' if 'fcst_valid_beg' in result.columns else 'fcst_valid'
+        valid_end = 'fcst_valid_end' if 'fcst_valid_end' in result.columns else valid_beg
+        if valid_beg in result.columns and not result.empty:
+            beg = pd.to_datetime(result[valid_beg], errors='coerce').min()
+            end = pd.to_datetime(result[valid_end], errors='coerce').max()
+            if not pd.isna(beg) and not pd.isna(end):
+                self.valid_range = (beg, end)
 
         result.to_csv(self.subsetted_filename, header=True, index_label=False, index=False, sep='\t')
 
@@ -942,7 +950,9 @@ class ScorecardPlot():
             os.path.join(self.output_dir, "scorecard"),
             style=self.configs.get('scorecard_style'),
             model_names=names,
-            date_range=(self.ymd_start, self.ymd_end),
+            date_range=((self.ymd_start, self.ymd_end)
+                        if self.ymd_start and self.ymd_end
+                        else getattr(self, 'valid_range', None)),
             title=self.configs.get('scorecard_title'),
             subtitle_extra=extra)
         safe_log(self.logger, 'info', f"Scorecard written: {', '.join(written)}")
