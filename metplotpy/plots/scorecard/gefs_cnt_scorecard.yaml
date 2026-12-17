@@ -29,8 +29,9 @@ log_level: 'DEBUG'
 # Where the MET .stat files live.  One directory is read for every combination of
 # the ${...} variables below: ${base} (top directory), ${model} (each entry of
 # 'model') and ${init} (each date from ymd_start to ymd_end, formatted with 'init').
-# NOTE: the words "base", "model" and "init" are substituted as plain text, so
-# they must not appear anywhere else in the paths (e.g. a folder called "init_data").
+# ${init} is optional: leave it out if the .stat files are not stored in one
+# directory per date (e.g. '${base}/${model}'); init, increment, ymd_start and
+# ymd_end are then not needed.
 #met_stat_input: '/Users/minnawin/Python_Scorecard_Dev/Data_Reformatter/point_stat_HRRR_RRFS/sample_data/all_dates'
 met_stat_input: '${base}/${model}.${init}'
 base:  '/glade/derecho/scratch/harrold/scorecard/test_data/GEFS_data'
