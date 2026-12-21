@@ -6,6 +6,31 @@ When applicable, release notes are followed by the GitHub issue number which
 describes the bugfix, enhancement, or new feature:
 `METplotpy GitHub issues. <https://github.com/dtcenter/METplotpy/issues>`_
 
+
+METplotpy Version 13.0.0-rc3 release notes (20261221)
+=====================================================
+
+.. dropdown:: New Plots
+
+   * None
+
+.. dropdown:: Enhancements
+
+   * None
+
+.. dropdown:: Bugfixes
+
+   * **Scorecard cannot read .stat files that are not in date directories, and shows the wrong date range** (`#621 <https://github.com/dtcenter/METplotpy/issues/621>`
+
+.. dropdown:: Documentation
+
+   * None
+
+.. dropdown:: Repository, build, and test
+
+   * None
+
+
 METplotpy Version 13.0.0-rc2 release notes (20261210)
 =====================================================
 
